@@ -4,15 +4,17 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import { useGetJobByIdQuery } from "../../features/careers/careersSlice";
 
-const ApplyJobForm = ({ isMernProgram = false}) => {
+const ApplyJobForm = ({ isMernProgram = false }) => {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  
-  const { data: job, isLoading, isError } = useGetJobByIdQuery(
-    isMernProgram ? undefined : id,
-    { skip: isMernProgram }
-  );
+  const {
+    data: job,
+    isLoading,
+    isError,
+  } = useGetJobByIdQuery(isMernProgram ? undefined : id, {
+    skip: isMernProgram,
+  });
 
   const [formData, setFormData] = useState({
     name: "",
@@ -28,8 +30,6 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
 
-
-
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-[50vh]">
@@ -41,27 +41,26 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
   if (!isMernProgram && (isError || !job)) {
     return (
       <div className="flex flex-col items-center justify-center h-[60vh] text-center">
-  <motion.h1
-    initial={{ opacity: 0, y: -30 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.6, type: "spring" }}
-   className="text-7xl font-extrabold bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent drop-shadow-lg"
-  >
-    404
-  </motion.h1>
+        <motion.h1
+          initial={{ opacity: 0, y: -30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, type: "spring" }}
+          className="text-7xl font-extrabold bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent drop-shadow-lg"
+        >
+          404
+        </motion.h1>
 
-  <motion.p
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: 0.3, duration: 0.6 }}
-    className="text-lg text-gray-600 mt-3"
-  >
-    Job Not Found
-  </motion.p>
-  </div>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+          className="text-lg text-gray-600 mt-3"
+        >
+          Job Not Found
+        </motion.p>
+      </div>
     );
   }
-
 
   const handleChange = (e) => {
     const { name, value, files } = e.target;
@@ -87,7 +86,15 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
       resume,
     } = formData;
 
-    if (!name || !phone || !email || !college || !degreeBranch || !currentSemester || !resume) {
+    if (
+      !name ||
+      !phone ||
+      !email ||
+      !college ||
+      !degreeBranch ||
+      !currentSemester ||
+      !resume
+    ) {
       setError("All fields are required");
       return;
     }
@@ -101,11 +108,10 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
     formDataObj.append("currentSemester", currentSemester);
     formDataObj.append("resume", resume);
     if (!isMernProgram) {
-       formDataObj.append("jobId", id);
+      formDataObj.append("jobId", id);
     } else {
       formDataObj.append("jobId", "mern-program");
     }
-  
 
     try {
       setLoading(true);
@@ -114,7 +120,8 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
 
       const res = await axios.post(
         `${backendUrl}/api/applications/apply`,
-        formDataObj);
+        formDataObj
+      );
 
       if (res.data.success) {
         setSuccess(true);
@@ -142,11 +149,10 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
       animate={{ opacity: 1, y: 0 }}
     >
       <h2 className="text-2xl font-bold mb-6 text-center">
-        Apply for : {isMernProgram ? "MERN Training + Internship" :job?.title}
+        Apply for : {isMernProgram ? "MERN Training + Internship" : job?.title}
       </h2>
 
       <form onSubmit={handleSubmit} className="space-y-3 text-sm">
-        
         {/* Full Name */}
         <div>
           <label className="block font-medium mb-1">
@@ -190,48 +196,58 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
         </div>
 
         {/* Degree + College */}
-        
-          <div>
-            <label className="block font-medium mb-1">
-              Degree <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              name="degreeBranch"
-              className="w-full border rounded-lg px-3 py-2"
-              onChange={handleChange}
-              value={formData.degreeBranch}
-            />
-          </div>
 
-          <div>
-            <label className="block font-medium mb-1">
-              College/University <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              name="college"
-              className="w-full border rounded-lg px-3 py-2"
-              onChange={handleChange}
-              value={formData.college}
-            />
-          </div>
-       
+        <div>
+          <label className="block font-medium mb-1">
+            Degree <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="degreeBranch"
+            className="w-full border rounded-lg px-3 py-2"
+            onChange={handleChange}
+            value={formData.degreeBranch}
+          />
+        </div>
+
+        <div>
+          <label className="block font-medium mb-1">
+            College/University <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            name="college"
+            className="w-full border rounded-lg px-3 py-2"
+            onChange={handleChange}
+            value={formData.college}
+          />
+        </div>
 
         {/* Current Semester */}
         <div>
           <label className="block font-medium mb-1">
-            Current Semester / Graduation Year
+            Graduation Year
             <span className="text-red-500">*</span>
           </label>
-          <input
-            type="text"
+          <select
             name="currentSemester"
-            className="w-full border rounded-lg px-3 py-2"
+            className="w-full border rounded-lg px-3 py-2 font-black"
             onChange={handleChange}
             value={formData.currentSemester}
-          />
-        </div><br></br>
+          >
+            <option value="">Select year</option>
+            <option value="Pursuing">Pursuing</option>
+            {Array.from(
+              { length: new Date().getFullYear() - 2015 + 1 },
+              (_, i) => 2015 + i
+            ).map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+        </div>
+        <br></br>
 
         {/* Resume */}
         <div>
@@ -249,7 +265,9 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
 
         {error && <p className="text-red-600 text-sm">{error}</p>}
         {success && (
-          <p className="text-green-600 text-sm">Application sent successfully!</p>
+          <p className="text-green-600 text-sm">
+            Application sent successfully!
+          </p>
         )}
 
         {/* Buttons */}
@@ -271,7 +289,6 @@ const ApplyJobForm = ({ isMernProgram = false}) => {
           >
             ← Back
           </button>
-
         </div>
       </form>
     </motion.div>
