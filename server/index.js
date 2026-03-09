@@ -13,6 +13,7 @@ import connectDB from "./db/Connect.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import fileUploadRoutes from "./routes/fileUploadRoutes.js";
+import certificateRoutes from "./routes/certificateRoutes.js";
 
 // Manually create __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -87,6 +88,8 @@ app.use(errorHandler);
 app.use("/api", jobRoutes);
 
 app.use("/api/applications", fileUploadRoutes);
+
+app.use("/api/certificate", certificateRoutes);
 
 // Start the server
 const PORT = process.env.PORT || 8000;
