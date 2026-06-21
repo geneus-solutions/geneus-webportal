@@ -1,4 +1,4 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import cors from "cors";
 import express from "express";
 import { readdirSync } from "fs";
@@ -13,7 +13,11 @@ import connectDB from "./db/Connect.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import fileUploadRoutes from "./routes/fileUploadRoutes.js";
+import stockRoutes from "./routes/stockRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
 
+
+dotenv.config();
 // Manually create __dirname
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -87,6 +91,10 @@ app.use(errorHandler);
 app.use("/api", jobRoutes);
 
 app.use("/api/applications", fileUploadRoutes);
+
+app.use("/api", stockRoutes);
+
+app.use("/api", orderRoutes);
 
 // Start the server
 const PORT = process.env.PORT || 8000;

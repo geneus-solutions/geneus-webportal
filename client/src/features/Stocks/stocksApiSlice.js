@@ -1,6 +1,6 @@
 import { apiSlice } from "../../app/api/apiSlice";
 
-const paymentApiSlice = apiSlice.injectEndpoints({
+const stocksApiSlice = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getUserStock: builder.query({
       query: (userId) => ({
@@ -23,6 +23,15 @@ const paymentApiSlice = apiSlice.injectEndpoints({
         method: "GET",
       }),
     }),
+
+    getStocks: builder.query({
+      query: () => ({
+        url: "/stocks",
+        method: "GET",
+      }),
+      providesTags: ["Stocks"],
+    }),
+
     addStocks: builder.mutation({
       query: (updatedStock) => ({
         url: "/add-stocks",
@@ -91,6 +100,7 @@ export const {
   useAddStocksMutation,
   useGetStockSymbolQuery,
   useGetUserStockQuery,
+  useGetStocksQuery,
   useUpdateStocksMutation,
   useGetStockDetailQuery,
   useCreateTargetPercentageMutation,
@@ -98,4 +108,4 @@ export const {
   useGetTargetPercentageQuery,
   useDeleteStockMutation,
   useDeleteAllStockMutation
-} = paymentApiSlice;
+} = stocksApiSlice;

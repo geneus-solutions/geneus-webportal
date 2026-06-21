@@ -1,0 +1,323 @@
+.stocks-container {
+  padding: 20px;
+  background: white;
+  min-height: 100vh;
+}
+
+.stocks-card {
+  background: white;
+  border-top: 2px solid #3fa63f;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 0;
+  overflow: hidden;
+}
+
+.buy-title {
+  margin: 12px 15px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0a8a0a;
+}
+
+.short-title {
+  margin: 12px 15px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #e00000;
+}
+
+.stocks-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.stocks-table thead {
+  background: #ececec;
+}
+
+.stocks-table th {
+  text-align: left;
+  padding: 6px 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #222;
+}
+
+.stocks-table td {
+  padding: 7px 12px;
+  font-size: 15px;
+  color: #333;
+}
+
+.stocks-table tbody tr:hover {
+  background: #efefef;
+}
+
+.order-history-card {
+  margin-top: 25px;
+}
+
+.no-orders {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+}
+
+.buy-badge {
+  background: #d4edda;
+  color: #155724;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.short-badge {
+  background: #f8d7da;
+  color: #721c24;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.stocks-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.stocks-table th {
+  background: #f5f7fa;
+  padding: 12px;
+  text-align: left;
+  border-bottom: 2px solid #ddd;
+}
+
+.stocks-table td {
+  padding: 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.stocks-table tbody tr:hover {
+  background: #fafafa;
+}
+
+.positive {
+  color: #1c8b2f;
+  font-weight: 500;
+}
+
+.negative {
+  color: #d62828;
+  font-weight: 500;
+}
+
+.mt-40 {
+  margin-top: 40px;
+}
+
+.action-btn {
+  border: none;
+  padding: 6px 12px;
+  margin: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.btn-buy {
+  background: #28a745;
+}
+
+.btn-short {
+  background: #dc3545;
+}
+
+.btn-sell {
+  background: #0d6efd;
+}
+
+.btn-cover {
+  background: #6f42c1;
+}
+
+.btn-modify {
+  background: #fd7e14;
+}
+
+.btn-cancel {
+  background: #6c757d;
+}
+
+.action-btn:hover {
+  opacity: 0.9;
+}
+
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 430px;
+  min-height: 20vh;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+  animation: modalFadeIn 0.2s ease;
+}
+
+.modify-modal {
+  max-width: 460px;
+}
+
+.cancel-modal {
+  max-width: 400px;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+.modal-content h3 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.modal-content p {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.modal-content p strong {
+  color: #0f172a;
+}
+
+
+.modal-field {
+  margin-top: 14px;
+}
+
+.modal-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.modal-field input {
+  width: 100%;
+  height: 42px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: #fff;
+}
+
+.modal-field input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+
+
+.modal-confirm-btn,
+.modal-cancel-btn {
+  min-width: 120px;
+  height: 42px;
+  border: none;
+  border-radius: 8px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+
+.modal-confirm-btn {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+}
+
+.modal-confirm-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.28);
+}
+
+.modal-cancel-btn {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.modal-cancel-btn:hover:not(:disabled) {
+  background: #cbd5e1;
+  transform: translateY(-1px);
+}
+
+
+.cancel-danger-btn {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(239, 68, 68, 0.22);
+}
+
+.cancel-danger-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 20px rgba(239, 68, 68, 0.28);
+}
+
+
+.modal-confirm-btn:disabled,
+.modal-cancel-btn:disabled,
+.cancel-danger-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.cancel-modal p:first-of-type {
+  margin-bottom: 12px;
+  color: #475569;
+}
