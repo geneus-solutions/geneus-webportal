@@ -30,6 +30,8 @@ import Careers from "./components/CareersPage/Careers";
 import ApplyJobForm from "./components/CareersPage/ApplyJobForm";
 import MernProgramForm from "./components/CareersPage/MernProgramForm";
 import MernProgram from "./components/CareersPage/MernProgram";
+import InternshipCertificateForm from "./Pages/InternshipCertificateForm";
+import OfferLetterForm from "./Pages/OfferLetterForm";
 import LoginPage from "./Pages/LoginPage";
 import VerifyAccount from "./Pages/verifyAccount";
 import SignupPage from "./Pages/SignupPage";
@@ -38,7 +40,6 @@ import ContactUs from "./Pages/ContactUs";
 import UserProfileLayout from "./Pages/UserProfile/UserProfileLayout";
 
 import QuizPage from "./Pages/quiz-page";
-
 
 const INACTIVITY_TIME = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
@@ -69,7 +70,7 @@ function App() {
 
     const activityEvents = ["mousemove", "keydown", "mousedown", "touchstart"];
     activityEvents.forEach((event) =>
-      window.addEventListener(event, resetTimer)
+      window.addEventListener(event, resetTimer),
     );
 
     if (user?.id) {
@@ -79,7 +80,7 @@ function App() {
     return () => {
       clearTimeout(timeout);
       activityEvents.forEach((event) =>
-        window.removeEventListener(event, resetTimer)
+        window.removeEventListener(event, resetTimer),
       );
     };
   }, [handleLogout, user?.id]);
@@ -104,6 +105,11 @@ function App() {
             <Route path="apply-job/:id" element={<ApplyJobForm />} />
             <Route path="mern-program" element={<MernProgramForm />} />
             <Route path="mern-info" element={<MernProgram />} />
+            <Route
+              path="/internship-certificate"
+              element={<InternshipCertificateForm />}
+            />
+            <Route path="/offer-letter" element={<OfferLetterForm />} />
 
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="reset-password/:id" element={<ResetPasswordPage />} />
