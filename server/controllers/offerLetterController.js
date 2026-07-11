@@ -1,63 +1,119 @@
 import OfferLetter from "../models/OfferLetter.js";
 import { generateOfferLetterPDF } from "../utils/generateOfferLetterPDF.js";
 
-// ==========================================
-// Generate Offer Letter
-// ==========================================
+
 
 export const generateOfferLetter = async (req, res) => {
   try {
     const {
+      offer_type,
+      employment_type,
+
       candidate_name,
       candidate_email,
+
       college_name,
+      college_address,
+
+      residential_address,
+
       designation,
+
       joining_date,
+
       duration,
+
       stipend,
+
+      salary,
+
       issue_date,
+
+      verificationUrl,
     } = req.body;
 
     const offerLetterId = await generateOfferLetterId();
 
+    let finalVerificationUrl = verificationUrl;
+    if (!finalVerificationUrl) {
+      const baseUrl =
+        process.env.BASE_URL || `${req.protocol}://${req.get("host")}`;
+      finalVerificationUrl = `${baseUrl}/verify-offer/${offerLetterId}`;
+      console.log("Generated fallback verification URL:", finalVerificationUrl);
+    }
+
     await OfferLetter.create({
       offer_letter_id: offerLetterId,
+
+      offer_type,
+      employment_type,
+
       candidate_name,
       candidate_email,
+
       college_name,
+      college_address,
+
+      residential_address,
+
       designation,
+
       joining_date,
+
       duration,
+
       stipend,
+
+      salary,
+
       issue_date,
+
+      verification_url: finalVerificationUrl,
+
       generated_date: new Date(),
     });
 
-    generateOfferLetterPDF(
+    return generateOfferLetterPDF(
       {
         offerLetterId,
+
+        offerType: offer_type,
+        employmentType: employment_type,
+
         candidateName: candidate_name,
+        candidateEmail: candidate_email,
+
         collegeName: college_name,
+        collegeAddress: college_address,
+
+        residentialAddress: residential_address,
+
         designation,
+
         joiningDate: joining_date,
+
         duration,
+
         stipend,
+
+        salary,
+
         issueDate: issue_date,
       },
-      res
+      res,
     );
   } catch (error) {
     console.error(error);
 
-    res.status(500).json({
+    return res.status(500).json({
+      success: false,
       message: "Error generating offer letter",
+      error: error.message,
     });
   }
 };
 
-// ==========================================
-// Verify Offer Letter
-// ==========================================
+
 
 export const verifyOfferLetter = async (req, res) => {
   try {
@@ -83,9 +139,7 @@ export const verifyOfferLetter = async (req, res) => {
   }
 };
 
-// ==========================================
-// Get All Offer Letters
-// ==========================================
+
 
 export const getAllOfferLetters = async (req, res) => {
   try {
@@ -101,9 +155,7 @@ export const getAllOfferLetters = async (req, res) => {
   }
 };
 
-// ==========================================
-// Generate Offer Letter ID
-// ==========================================
+
 
 export const generateOfferLetterId = async () => {
   const year = new Date().getFullYear();
@@ -119,9 +171,7 @@ export const generateOfferLetterId = async () => {
   let nextNumber = 1;
 
   if (lastOfferLetter) {
-    const lastNumber = parseInt(
-      lastOfferLetter.offer_letter_id.split("-")[3]
-    );
+    const lastNumber = parseInt(lastOfferLetter.offer_letter_id.split("-")[3]);
 
     nextNumber = lastNumber + 1;
   }

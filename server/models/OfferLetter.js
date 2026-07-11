@@ -1,61 +1,95 @@
 import mongoose from "mongoose";
 
-const offerLetterSchema = new mongoose.Schema(
-  {
-    offer_letter_id: {
-      type: String,
-      required: true,
-      unique: true,
-    },
+const offerLetterSchema = new mongoose.Schema({
+  offer_letter_id: {
+    type: String,
+    required: true,
+    unique: true,
+  },
 
-    candidate_name: {
-      type: String,
-      required: true,
-    },
+  offer_type: {
+    type: String,
+    enum: ["internship", "job"],
+    required: true,
+  },
 
-    candidate_email: {
-      type: String,
-      required: true,
-    },
-
-    college_name: {
-      type: String,
-      required: true,
-    },
-
-    designation: {
-      type: String,
-      required: true,
-    },
-
-    joining_date: {
-      type: Date,
-      required: true,
-    },
-
-    duration: {
-      type: String,
-      required: true,
-    },
-
-    stipend: {
-      type: String,
-      default: "Unpaid",
-    },
-
-    issue_date: {
-      type: Date,
-      required: true,
-    },
-
-    generated_date: {
-      type: Date,
-      default: Date.now,
+  employment_type: {
+    type: String,
+    enum: ["contract", "permanent"],
+    required: function () {
+      return this.offer_type === "job";
     },
   },
-  {
-    timestamps: true,
-  }
-);
+
+  candidate_name: {
+    type: String,
+    required: true,
+  },
+
+  candidate_email: {
+    type: String,
+    required: true,
+  },
+
+  college_name: {
+    type: String,
+    required: function () {
+      return this.offer_type === "internship";
+    },
+  },
+
+  college_address: {
+    type: String,
+    required: function () {
+      return this.offer_type === "internship";
+    },
+  },
+
+  residential_address: {
+    type: String,
+    default: "",
+  },
+
+  designation: {
+    type: String,
+    required: true,
+  },
+
+  joining_date: {
+    type: Date,
+    required: true,
+  },
+
+  duration: {
+    type: String,
+    default: "",
+  },
+
+  stipend: {
+    type: String,
+    required: function () {
+      return this.offer_type === "internship";
+    },
+  },
+
+  salary: {
+    type: String,
+    required: function () {
+      return this.offer_type === "job";
+    },
+  },
+
+  issue_date: {
+    type: Date,
+    required: true,
+  },
+
+  verification_url: { type: String },
+
+  generated_date: {
+    type: Date,
+    default: Date.now,
+  },
+});
 
 export default mongoose.model("OfferLetter", offerLetterSchema);
