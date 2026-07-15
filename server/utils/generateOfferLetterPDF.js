@@ -2,7 +2,7 @@ import PDFDocument from "pdfkit";
 import dayjs from "dayjs";
 import path from "path";
 import QRCode from "qrcode";
-import fs from 'fs';
+import fs from "fs";
 
 export const generateOfferLetterPDF = async (data, res) => {
   const {
@@ -23,18 +23,16 @@ export const generateOfferLetterPDF = async (data, res) => {
     verificationUrl = "",
   } = data;
 
-  
   if (!candidateName || !designation || !joiningDate || !issueDate) {
     throw new Error("Missing required fields for generating offer letter");
   }
 
- 
   let verificationUrlString = "";
   if (verificationUrl) {
     try {
-      if (typeof verificationUrl === 'string') {
+      if (typeof verificationUrl === "string") {
         verificationUrlString = verificationUrl;
-      } else if (typeof verificationUrl === 'object') {
+      } else if (typeof verificationUrl === "object") {
         verificationUrlString = JSON.stringify(verificationUrl);
       } else {
         verificationUrlString = String(verificationUrl);
@@ -53,10 +51,20 @@ export const generateOfferLetterPDF = async (data, res) => {
     margin: 55,
   });
 
+  
+  const BODY_FONT = 10;
+  const HEADING_FONT = 11;
+  const TITLE_FONT = 18;
+  const SPACE_AFTER_SECTION = 0.8;
+  const SPACE_AFTER_HEADING = 0.3;
+  const LINE_GAP_PARAGRAPH = 1.9;
+  const LINE_GAP_LIST = 1.2;
+  const SPACE_BEFORE_SIGNATURE = 2.0;
+
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader(
     "Content-Disposition",
-    `attachment; filename="${candidateName.replace(/\s+/g, "_")}_Offer_Letter.pdf`
+    `attachment; filename="${candidateName.replace(/\s+/g, "_")}_Offer_Letter.pdf`,
   );
 
   doc.pipe(res);
@@ -70,8 +78,8 @@ export const generateOfferLetterPDF = async (data, res) => {
 
   try {
     if (fs.existsSync(logoPath)) {
-      doc.image(logoPath, 55, 45, {
-        width: 70,
+      doc.image(logoPath, 55, 40, {
+        width: 65,
       });
     } else {
       console.warn("Logo file not found at:", logoPath);
@@ -82,73 +90,59 @@ export const generateOfferLetterPDF = async (data, res) => {
 
   doc
     .font("Helvetica-Bold")
-    .fontSize(22)
+    .fontSize(20)
     .fillColor("#1F5DA8")
-    .text("GENEUS SOLUTIONS", 140, 50);
+    .text("GENEUS SOLUTIONS", 135, 45);
 
   doc
     .font("Helvetica")
-    .fontSize(10)
+    .fontSize(9)
     .fillColor("black")
-    .text(
-      "Sarjapur Road, Bangalore, Karnataka",
-      140,
-      78
-    );
+    .text("Sarjapur Road, Bangalore, Karnataka", 135, 72);
 
-  doc.text(
-    "support@geneussolutions.in",
-    140,
-    92
-  );
+  doc.text("support@geneussolutions.in", 135, 84);
 
+  // Header line
   doc
-    .moveTo(55, 120)
-    .lineTo(doc.page.width - 55, 120)
+    .moveTo(55, 108)
+    .lineTo(doc.page.width - 55, 108)
     .strokeColor("#1F5DA8")
-    .lineWidth(1.3)
+    .lineWidth(1.2)
     .stroke();
 
   // =============================
   // TITLE - OFFER LETTER
   // =============================
 
-  doc.moveDown(3);
+  doc.moveDown(1.8);
 
   doc
     .font("Helvetica-Bold")
-    .fontSize(22)
+    .fontSize(TITLE_FONT)
     .fillColor("black")
     .text("OFFER LETTER", {
       align: "center",
     });
 
-  doc.moveDown(1.2);
+  doc.moveDown(0.6);
 
   // =============================
   // DATE
   // =============================
 
-  doc
-    .font("Helvetica")
-    .fontSize(11)
-    .text(`Date : ${formattedIssueDate}`);
+  doc.font("Helvetica").fontSize(BODY_FONT).text(`Date : ${formattedIssueDate}`);
 
-  doc.moveDown(1);
+  doc.moveDown(0.6);
 
   // =============================
   // TO SECTION
   // =============================
 
-  doc
-    .font("Helvetica-Bold")
-    .fontSize(12)
-    .text("To,");
+  doc.font("Helvetica-Bold").fontSize(HEADING_FONT).text("To,");
 
-  doc
-    .font("Helvetica")
-    .fontSize(11)
-    .text(candidateName);
+  doc.moveDown(0.2);
+
+  doc.font("Helvetica").fontSize(BODY_FONT).text(candidateName);
 
   if (offerType === "internship") {
     if (collegeName) {
@@ -167,7 +161,7 @@ export const generateOfferLetterPDF = async (data, res) => {
     doc.text(candidateEmail);
   }
 
-  doc.moveDown(1);
+  doc.moveDown(SPACE_AFTER_SECTION);
 
   // =============================
   // SUBJECT
@@ -176,30 +170,24 @@ export const generateOfferLetterPDF = async (data, res) => {
   let subject = "";
 
   if (offerType === "internship") {
-    subject = `Subject: Internship Offer for ${designation}`;
+    subject = `Subject: ${offerType.charAt(0).toUpperCase() + offerType.slice(1)} Offer for ${designation}`;
   } else if (employmentType === "contract") {
     subject = `Subject: Contract Employment Offer for ${designation}`;
   } else {
     subject = `Subject: Employment Offer for ${designation}`;
   }
 
-  doc
-    .font("Helvetica")
-    .fontSize(12)
-    .text(subject);
+  doc.font("Helvetica-Bold").fontSize(BODY_FONT).text(subject);
 
-  doc.moveDown(1);
+  doc.moveDown(0.6);
 
   // =============================
   // SALUTATION
   // =============================
 
-  doc
-    .font("Helvetica")
-    .fontSize(12)
-    .text(`Dear ${candidateName},`);
+  doc.font("Helvetica").fontSize(BODY_FONT).text(`Dear ${candidateName},`);
 
-  doc.moveDown(0.8);
+  doc.moveDown(0.6);
 
   // =============================
   // INTRODUCTION PARAGRAPH
@@ -209,60 +197,51 @@ export const generateOfferLetterPDF = async (data, res) => {
 
   if (offerType === "internship") {
     if (duration) {
-      intro =
-        `We are pleased to offer you the position of ${designation} at Geneus Solutions for a duration of ${duration}. This role is project-based and focuses on building and integrating AI capabilities into our Nutri App product.`;
+      intro = `We are pleased to offer you the position of ${designation} at Geneus Solutions for a duration of ${duration}. This role is project-based and focuses on building and integrating AI capabilities into our Nutri App product.`;
     } else {
-      intro =
-        `We are pleased to offer you the position of ${designation} at Geneus Solutions. Based on your academic background and skills, we are confident that you will make valuable contributions to our team while gaining practical industry experience.`;
+      intro = `We are pleased to offer you the position of ${designation} at Geneus Solutions. Based on your academic background and skills, we are confident that you will make valuable contributions to our team while gaining practical industry experience.`;
     }
   } else {
-    intro =
-      `We are delighted to offer you the position of ${designation} at Geneus Solutions. Your qualifications, experience and professional achievements impressed our hiring team, and we are pleased to welcome you to our organization.`;
+    intro = `We are delighted to offer you the position of ${designation} at Geneus Solutions. Your qualifications, experience and professional achievements impressed our hiring team, and we are pleased to welcome you to our organization.`;
   }
 
-  doc
-    .font("Helvetica")
-    .fontSize(11)
-    .text(intro, {
-      align: "justify",
-      lineGap: 4,
-    });
+  doc.font("Helvetica").fontSize(BODY_FONT).text(intro, {
+    align: "justify",
+    lineGap: LINE_GAP_PARAGRAPH,
+  });
 
-  doc.moveDown(1.2);
+  doc.moveDown(SPACE_AFTER_SECTION);
 
   // ========================================
   // STIPEND/SALARY SECTION
   // ========================================
 
   if (offerType === "internship" && stipend) {
-    doc
-      .font("Helvetica-Bold")
-      .fontSize(12)
-      .text("Stipend:");
+    doc.font("Helvetica-Bold").fontSize(HEADING_FONT).text("Stipend:");
 
-    doc.moveDown(0.3);
+    doc.moveDown(SPACE_AFTER_HEADING);
 
     doc
       .font("Helvetica")
-      .fontSize(11)
-      .text(`You will be provided a fixed stipend of ${stipend} for the ${duration || "specified"} engagement, payable upon successful completion of the assigned deliverables.`, {
-        align: "justify",
-        lineGap: 3,
-      });
+      .fontSize(BODY_FONT)
+      .text(
+        `You will be provided a fixed stipend of ${stipend} for the ${duration || "specified"} engagement, payable upon successful completion of the assigned deliverables.`,
+        {
+          align: "justify",
+          lineGap: LINE_GAP_PARAGRAPH,
+        },
+      );
 
-    doc.moveDown(1);
+    doc.moveDown(SPACE_AFTER_SECTION);
   }
 
   // ========================================
   // SCOPE OF WORK / RESPONSIBILITIES
   // ========================================
 
-  doc
-    .font("Helvetica-Bold")
-    .fontSize(12)
-    .text("Scope of Work:");
+  doc.font("Helvetica-Bold").fontSize(HEADING_FONT).text("Scope of Work:");
 
-  doc.moveDown(0.3);
+  doc.moveDown(SPACE_AFTER_HEADING);
 
   const responsibilities =
     offerType === "internship"
@@ -271,51 +250,52 @@ export const generateOfferLetterPDF = async (data, res) => {
           "Integrate the AI API into the Geneus Solutions Android application.",
           "Ensure complete end-to-end working flow inside the live Android codebase.",
           "Perform basic testing, debugging, and optimization.",
-          "Prepare and maintain proper technical documentation for APIs, integration steps, and usage guidelines."
+          "Prepare and maintain proper technical documentation for APIs, integration steps, and usage guidelines.",
         ]
       : [
           "Design, develop and maintain enterprise applications.",
           "Collaborate with cross-functional teams.",
           "Deliver high-quality and maintainable code.",
           "Participate in sprint planning and code reviews.",
-          "Follow company engineering standards and security policies."
+          "Follow company engineering standards and security policies.",
         ];
 
   responsibilities.forEach((item, index) => {
     doc
       .font("Helvetica")
-      .fontSize(11)
+      .fontSize(BODY_FONT)
       .fillColor("black")
       .text(`${index + 1}. ${item}`, {
-        indent: 12,
-        lineGap: 3,
+        indent: 14,
+        lineGap: LINE_GAP_LIST,
+        paragraphGap: 1.5,
         align: "justify",
       });
   });
 
-  doc.moveDown(1);
+  doc.moveDown(SPACE_AFTER_SECTION);
 
   // ========================================
   // DURATION SECTION
   // ========================================
 
   if (offerType === "internship" && duration) {
-    doc
-      .font("Helvetica-Bold")
-      .fontSize(12)
-      .text("Duration:");
+    doc.font("Helvetica-Bold").fontSize(HEADING_FONT).text("Duration:");
 
-    doc.moveDown(0.3);
+    doc.moveDown(SPACE_AFTER_HEADING);
 
     doc
       .font("Helvetica")
-      .fontSize(11)
-      .text(`This engagement is valid for ${duration} from the date of joining and may be extended based on project requirements, performance, and mutual agreement. Any extension may involve revised responsibilities and compensation.`, {
-        align: "justify",
-        lineGap: 3,
-      });
+      .fontSize(BODY_FONT)
+      .text(
+        `This engagement is valid for ${duration} from the date of joining and may be extended based on project requirements, performance, and mutual agreement. Any extension may involve revised responsibilities and compensation.`,
+        {
+          align: "justify",
+          lineGap: LINE_GAP_PARAGRAPH,
+        },
+      );
 
-    doc.moveDown(1);
+    doc.moveDown(SPACE_AFTER_SECTION);
   }
 
   // ========================================
@@ -325,79 +305,72 @@ export const generateOfferLetterPDF = async (data, res) => {
   if (offerType === "internship") {
     doc
       .font("Helvetica-Bold")
-      .fontSize(12)
+      .fontSize(HEADING_FONT)
       .text("Confidentiality & Intellectual Property:");
 
-    doc.moveDown(0.3);
+    doc.moveDown(SPACE_AFTER_HEADING);
 
     doc
       .font("Helvetica")
-      .fontSize(11)
-      .text("All work produced during the internship will remain the intellectual property of Geneus Solutions. You are expected to maintain strict confidentiality regarding all company data and codebases.", {
-        align: "justify",
-        lineGap: 3,
-      });
+      .fontSize(BODY_FONT)
+      .text(
+        "All work produced during the internship will remain the intellectual property of Geneus Solutions. You are expected to maintain strict confidentiality regarding all company data and codebases.",
+        {
+          align: "justify",
+          lineGap: LINE_GAP_PARAGRAPH,
+        },
+      );
 
-    doc.moveDown(1);
+    doc.moveDown(SPACE_AFTER_SECTION);
   }
 
   // ========================================
   // ACCEPTANCE
   // ========================================
 
-  doc
-    .font("Helvetica-Bold")
-    .fontSize(12)
-    .text("Acceptance:");
+  doc.font("Helvetica-Bold").fontSize(HEADING_FONT).text("Acceptance:");
 
-  doc.moveDown(0.3);
+  doc.moveDown(SPACE_AFTER_HEADING);
 
   doc
     .font("Helvetica")
-    .fontSize(11)
+    .fontSize(BODY_FONT)
     .fillColor("black")
     .text(
       "Please acknowledge your acceptance of this offer by signing below and sharing a scanned or digitally signed copy.",
       {
         align: "justify",
-        lineGap: 3,
-      }
+        lineGap: LINE_GAP_PARAGRAPH,
+      },
     );
 
-  doc.moveDown(2);
+  doc.moveDown(SPACE_BEFORE_SIGNATURE);
 
   // ========================================
-  // CHECK PAGE SPACE
-  // ========================================
-
-  if (doc.y > 650) {
-    doc.addPage();
-  }
-
-  // ========================================
-  // SIGNATURE SECTION
+  // SIGNATURE SECTION - At the bottom
   // ========================================
 
   const signatureY = doc.y;
 
+  // "For Geneus Solutions" text
   doc
     .font("Helvetica")
-    .fontSize(11)
+    .fontSize(BODY_FONT)
     .fillColor("black")
     .text("For Geneus Solutions", 55, signatureY);
 
+  // Signature image
   try {
     if (fs.existsSync(signPath)) {
-      doc.image(signPath, 55, signatureY + 18, {
-        width: 95,
-        height: 45,
+      doc.image(signPath, 55, signatureY + 14, {
+        width: 90,
+        height: 40,
       });
     } else {
       console.warn("Signature file not found at:", signPath);
-      // Draw a signature line as fallback
       doc
-        .moveTo(55, signatureY + 30)
-        .lineTo(150, signatureY + 30)
+        .moveTo(55, signatureY + 22)
+        .lineTo(155, signatureY + 22)
         .strokeColor("black")
         .lineWidth(0.8)
         .stroke();
@@ -405,66 +378,75 @@ export const generateOfferLetterPDF = async (data, res) => {
   } catch (error) {
     console.warn("Signature image not found, drawing line instead");
     doc
-      .moveTo(55, signatureY + 30)
-      .lineTo(150, signatureY + 30)
+      .moveTo(55, signatureY + 22)
+      .lineTo(155, signatureY + 22)
       .strokeColor("black")
       .lineWidth(0.8)
       .stroke();
   }
 
+  // Name - Bold
   doc
     .font("Helvetica-Bold")
-    .fontSize(11)
-    .text("Meenaxi R Sail", 55, signatureY + 80);
+    .fontSize(BODY_FONT)
+    .text("Meenaxi R Sail", 55, signatureY + 60);
 
+  // Title
   doc
     .font("Helvetica")
-    .fontSize(10)
-    .text("Founder & Authorized Signatory", 55, signatureY + 96);
+    .fontSize(9)
+    .text("Founder & Authorized Signatory", 55, signatureY + 74);
 
-  // Date under signature
+  // Date
   doc
     .font("Helvetica")
-    .fontSize(10)
-    .text(`Date: ${formattedIssueDate}`, 55, signatureY + 112);
+    .fontSize(9)
+    .text(`Date: ${formattedIssueDate}`, 55, signatureY + 88);
 
+  // ========================================
+  // VERIFICATION SECTION - Right side
+  // ========================================
 
-const verifyX = doc.page.width - 220;
-  const verifyY = signatureY + 20;
+  const verifyX = doc.page.width - 210;
+  const verifyY = signatureY + 14;
 
   doc
     .font("Helvetica-Bold")
-    .fontSize(10)
+    .fontSize(8.5)
     .fillColor("#1F5DA8")
     .text("Verify this certificate at:", verifyX, verifyY, {
       width: 160,
       align: "right",
     });
 
- 
-  if (verificationUrl && verificationUrl !== "" && verificationUrl !== "undefined" && verificationUrl !== "null") {
+  if (
+    verificationUrl &&
+    verificationUrl !== "" &&
+    verificationUrl !== "undefined" &&
+    verificationUrl !== "null"
+  ) {
     doc
       .font("Helvetica")
-      .fontSize(9)
+      .fontSize(7.5)
       .fillColor("#0066CC")
-      .text(verificationUrl, verifyX, verifyY + 15, {
+      .text(verificationUrl, verifyX, verifyY + 12, {
         width: 160,
         align: "right",
         underline: true,
       });
   } else {
-  
     const fallbackUrl = `${process.env.BASE_URL || "https://geneussolutions.in"}/verify/${offerLetterId || "unknown"}`;
     doc
       .font("Helvetica")
-      .fontSize(9)
+      .fontSize(7.5)
       .fillColor("#0066CC")
-      .text(fallbackUrl, verifyX, verifyY + 15, {
+      .text(fallbackUrl, verifyX, verifyY + 12, {
         width: 160,
         align: "right",
         underline: true,
       });
   }
+
   // ========================================
   // OFFER LETTER ID
   // ========================================
@@ -472,65 +454,42 @@ const verifyX = doc.page.width - 220;
   if (offerLetterId) {
     doc
       .font("Helvetica-Bold")
-      .fontSize(10)
+      .fontSize(9)
       .fillColor("black")
       .text(
         `Offer Letter ID : ${offerLetterId}`,
-        doc.page.width - 230,
-        signatureY + 110,
+        doc.page.width - 210,
+        signatureY + 86,
         {
-          width: 180,
+          width: 160,
           align: "right",
-        }
+        },
       );
   }
 
   // ========================================
-  // VERIFICATION URL
-  // ========================================
-
-  if (verificationUrlString && 
-      verificationUrlString !== "undefined" && 
-      verificationUrlString !== "null" &&
-      verificationUrlString.length > 0) {
-    doc
-      .font("Helvetica")
-      .fontSize(8)
-      .fillColor("#1F5DA8")
-      .text(
-        verificationUrlString,
-        doc.page.width - 230,
-        signatureY + 128,
-        {
-          width: 180,
-          align: "right",
-        }
-      );
-  }
-
-  // ========================================
-  // FOOTER
+  // FOOTER - Minimal
   // ========================================
 
   doc
-    .moveTo(55, doc.page.height - 55)
-    .lineTo(doc.page.width - 55, doc.page.height - 55)
+    .moveTo(55, doc.page.height - 50)
+    .lineTo(doc.page.width - 55, doc.page.height - 50)
     .strokeColor("#C8C8C8")
-    .lineWidth(0.8)
+    .lineWidth(0.5)
     .stroke();
 
   doc
     .font("Helvetica")
-    .fontSize(8)
+    .fontSize(7)
     .fillColor("gray")
     .text(
       "This is a system-generated offer letter and does not require a physical signature.",
       55,
-      doc.page.height - 42,
+      doc.page.height - 38,
       {
         width: doc.page.width - 110,
         align: "center",
-      }
+      },
     );
 
   doc.end();
