@@ -13,6 +13,9 @@ import connectDB from "./db/Connect.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import fileUploadRoutes from "./routes/fileUploadRoutes.js";
+import certificateRoutes from "./routes/certificateRoutes.js";
+import internshipCertificateRoutes from "./routes/internshipCertificateRoutes.js";
+import offerLetterRoutes from "./routes/offerLetterRoutes.js";
 
 // Manually create __dirname
 const __filename = fileURLToPath(import.meta.url);
@@ -87,6 +90,12 @@ app.use(errorHandler);
 app.use("/api", jobRoutes);
 
 app.use("/api/applications", fileUploadRoutes);
+
+app.use("/api/certificate", certificateRoutes);
+
+app.use("/api/internship-certificate", internshipCertificateRoutes);
+
+app.use("/api/offer-letter", offerLetterRoutes);
 
 // Start the server
 const PORT = process.env.PORT || 8000;

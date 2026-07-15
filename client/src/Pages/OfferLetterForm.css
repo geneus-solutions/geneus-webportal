@@ -1,0 +1,67 @@
+.offer-container {
+  display: flex;
+  justify-content: center;
+  padding: 30px;
+}
+
+.offer-form {
+  width: 700px;
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,.12);
+}
+
+.offer-form h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #2285c7;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.form-group input {
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.form-row {
+  display: flex;
+  gap: 20px;
+}
+
+.form-row .form-group {
+  flex: 1;
+}
+
+.offer-form button {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  background: #2285c7;
+  color: white;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+.offer-form button:hover {
+  background: #196ea5;
+}
+
+.offer-form button:disabled {
+  opacity: .7;
+  cursor: not-allowed;
+}
