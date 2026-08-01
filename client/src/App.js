@@ -30,6 +30,7 @@ import Careers from "./components/CareersPage/Careers";
 import ApplyJobForm from "./components/CareersPage/ApplyJobForm";
 import MernProgramForm from "./components/CareersPage/MernProgramForm";
 import MernProgram from "./components/CareersPage/MernProgram";
+import Stocks from "./components/Stocks/Stocks";
 import LoginPage from "./Pages/LoginPage";
 import VerifyAccount from "./Pages/verifyAccount";
 import SignupPage from "./Pages/SignupPage";
@@ -104,6 +105,7 @@ function App() {
             <Route path="apply-job/:id" element={<ApplyJobForm />} />
             <Route path="mern-program" element={<MernProgramForm />} />
             <Route path="mern-info" element={<MernProgram />} />
+            <Route path="stocks" element={<Stocks />} />
 
             <Route path="forgot-password" element={<ForgotPasswordPage />} />
             <Route path="reset-password/:id" element={<ResetPasswordPage />} />
