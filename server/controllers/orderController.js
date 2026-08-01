@@ -1,4 +1,5 @@
 import Order from "../models/Order.js";
+import { sendWhatsAppMessage } from "../services/whatsappService.js";
 
 export const getOrders = async (req, res) => {
   try {
@@ -35,6 +36,20 @@ export const buyOrder = async (req, res) => {
       quantity,
       status: "OPEN",
     });
+
+    try {
+      await sendWhatsAppMessage({
+        symbol,
+        price,
+        capital,
+        quantity,
+      });
+    } catch (err) {
+      console.error(
+        "WhatsApp notification failed:",
+        err.response?.data || err.message,
+      );
+    }
 
     res.status(201).json({
       success: true,
@@ -215,10 +230,10 @@ export const modifyOrder = async (req, res) => {
     await order.save();
 
     res.status(200).json({
-        success: true,
-        message: "Order modified successfully",
-        order,
-    })
+      success: true,
+      message: "Order modified successfully",
+      order,
+    });
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -227,20 +242,19 @@ export const modifyOrder = async (req, res) => {
   }
 };
 
-
 export const cancelOrder = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-        const order = await Order.findById(id);
+    const order = await Order.findById(id);
 
-        if (!order) {
-            return res.status(404).json({
-                success: false,
-                message: "Order not found"
-            })
-        }
-        if (order.status !== "OPEN") {
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order not found",
+      });
+    }
+    if (order.status !== "OPEN") {
       return res.status(400).json({
         success: false,
         message: "Only OPEN orders can be cancelled",
@@ -251,15 +265,14 @@ export const cancelOrder = async (req, res) => {
     await order.save();
 
     res.status(200).json({
-        success: true,
-        message: "Order cancelled successfully",
-        order,
-    })
-
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        })
-    }
-}
+      success: true,
+      message: "Order cancelled successfully",
+      order,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
